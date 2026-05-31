@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matthieu HEITZ — Modélisation 3D & Graphisme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cyan: #00d4e8;
+    --teal: #1ab8a0;
+    --mint: #7eddc8;
+    --blue-mid: #4a9fd4;
+    --blue-deep: #2a6fad;
+    --blue-dark: #1a3e6e;
+    --bg-dark: #07111f;
+    --bg-card: #0d1f35;
+    --bg-card2: #0f2740;
+    --text-light: #e8f6f8;
+    --text-muted: #8ab8c8;
+    --accent: #00e5cc;
+    --accent2: #5bc8f5;
+    --gradient-main: linear-gradient(135deg, #00d4e8 0%, #1ab8a0 40%, #7eddc8 70%, #4a9fd4 100%);
+    --gradient-bg: linear-gradient(160deg, #07111f 0%, #0a1a2e 50%, #091522 100%);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-light);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.18s ease, width 0.2s, height 0.2s;
+    opacity: 0.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    backdrop-filter: blur(16px);
+    background: rgba(7, 17, 31, 0.7);
+    border-bottom: 1px solid rgba(0, 212, 232, 0.1);
+    transition: background 0.3s;
+  }
+
+  .nav-logo {
+    font-family: 'Pacifico', cursive;
+    font-size: 1.4rem;
+    background: var(--gradient-main);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  #accueil {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 6rem 3rem 4rem;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-bg);
+    z-index: 0;
+  }
+
+  /* Animated blobs matching banner */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+  .blob-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, #00d4e8, #1ab8a0);
+    top: -200px; left: -150px;
+    animation-delay: 0s;
+  }
+  .blob-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #7eddc8, #4a9fd4);
+    bottom: -100px; right: -100px;
+    animation-delay: -3s;
+  }
+  .blob-3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, #b8e8d0, #5bc8f5);
+    top: 40%; left: 55%;
+    animation-delay: -5s;
+  }
+
+  @keyframes drift {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(40px, 30px) scale(1.08); }
+  }
+
+  /* 3D cube decoration */
+  .cube-deco {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 280px; height: 280px;
+    opacity: 0.15;
+    animation: float 6s ease-in-out infinite;
+    z-index: 1;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(-50%) rotate(0deg); }
+    50% { transform: translateY(calc(-50% - 20px)) rotate(8deg); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid rgba(0, 229, 204, 0.3);
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+    animation: fadeUp 0.9s ease 0.1s both;
+  }
+
+  .hero-title span {
+    background: var(--gradient-main);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    margin-bottom: 0.8rem;
+    letter-spacing: 0.04em;
+    animation: fadeUp 0.9s ease 0.2s both;
+  }
+
+  .hero-desc {
+    font-size: 1rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.9s ease 0.3s both;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.9s ease 0.4s both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 2rem;
+    background: var(--gradient-main);
+    color: #07111f;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border-radius: 3px;
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    cursor: none;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0, 212, 232, 0.4);
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 2rem;
+    background: transparent;
+    color: var(--accent);
+    font-weight: 500;
+    font-size: 0.9rem;
+    border-radius: 3px;
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid rgba(0, 229, 204, 0.4);
+    transition: background 0.2s, border-color 0.2s;
+    cursor: none;
+  }
+
+  .btn-outline:hover {
+    background: rgba(0, 229, 204, 0.08);
+    border-color: var(--accent);
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0.5;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  .scroll-indicator span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTIONS COMMONS */
+  section {
+    padding: 6rem 3rem;
+    position: relative;
+  }
+
+  .section-header {
+    margin-bottom: 4rem;
+  }
+
+  .section-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--teal);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(2rem, 4vw, 3rem);
+    background: var(--gradient-main);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+  }
+
+  .section-line {
+    width: 60px;
+    height: 2px;
+    background: var(--gradient-main);
+    margin-top: 1rem;
+  }
+
+  /* À PROPOS */
+  #apropos {
+    background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-card) 100%);
+  }
+
+  .apropos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 5rem;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .apropos-avatar-wrap {
+    position: relative;
+  }
+
+  .apropos-avatar {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #0d2a45, #1a3e6e);
+    border: 1px solid rgba(0, 212, 232, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Pacifico', cursive;
+    font-size: 5rem;
+    background: var(--gradient-main);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .apropos-avatar::before {
+    content: 'MH';
+    font-family: 'Pacifico', cursive;
+    font-size: 7rem;
+    background: var(--gradient-main);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .avatar-box {
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 1;
+    border: 1px solid rgba(0, 212, 232, 0.2);
+    border-radius: 4px;
+    background: linear-gradient(135deg, #0a1e34, #0d2a45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .avatar-box::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0, 212, 232, 0.05), transparent);
+  }
+
+  .avatar-initials {
+    font-family: 'Pacifico', cursive;
+    font-size: 5rem;
+    background: var(--gradient-main);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .avatar-corner {
+    position: absolute;
+    width: 80px; height: 80px;
+    border: 2px solid rgba(0, 212, 232, 0.3);
+  }
+  .avatar-corner.tl { top: 16px; left: 16px; border-right: none; border-bottom: none; }
+  .avatar-corner.br { bottom: 16px; right: 16px; border-left: none; border-top: none; }
+
+  .apropos-text h3 {
+    font-family: 'Pacifico', cursive;
+    font-size: 1.8rem;
+    color: var(--text-light);
+    margin-bottom: 1rem;
+  }
+
+  .apropos-text p {
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 1.2rem;
+    font-weight: 300;
+  }
+
+  .apropos-text p strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .info-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .chip {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid rgba(0, 212, 232, 0.25);
+    border-radius: 2rem;
+    color: var(--mint);
+    letter-spacing: 0.08em;
+    background: rgba(0, 212, 232, 0.05);
+  }
+
+  /* FORMATION */
+  .formation-block {
+    margin-top: 2.5rem;
+    border-left: 2px solid rgba(0, 212, 232, 0.2);
+    padding-left: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .formation-item {
+    position: relative;
+  }
+
+  .formation-item::before {
+    content: '';
+    position: absolute;
+    left: -1.75rem;
+    top: 0.4rem;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .formation-item .f-school {
+    font-weight: 500;
+    color: var(--text-light);
+    font-size: 0.95rem;
+  }
+
+  .formation-item .f-degree {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 0.2rem;
+  }
+
+  .formation-item .f-date {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--teal);
+    margin-top: 0.2rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* COMPÉTENCES */
+  #competences {
+    background: var(--bg-card);
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .skill-card {
+    background: linear-gradient(135deg, #0a1e34, #0d2740);
+    border: 1px solid rgba(0, 212, 232, 0.12);
+    border-radius: 4px;
+    padding: 2rem 1.5rem;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gradient-main);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .skill-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0, 212, 232, 0.3);
+    box-shadow: 0 12px 40px rgba(0, 212, 232, 0.1);
+  }
+
+  .skill-card:hover::before { transform: scaleX(1); }
+
+  .skill-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .skill-name {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-light);
+    margin-bottom: 0.4rem;
+  }
+
+  .skill-level-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--teal);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.8rem;
+    text-transform: uppercase;
+  }
+
+  .skill-bar-track {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .skill-bar {
+    height: 100%;
+    background: var(--gradient-main);
+    border-radius: 2px;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0;
+  }
+
+  .skill-bar.animated { width: var(--target-width); }
+
+  /* PROJETS */
+  #projets {
+    background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-dark) 100%);
+  }
+
+  .projets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .projet-card {
+    background: linear-gradient(135deg, #0a1e34, #0d2740);
+    border: 1px solid rgba(0, 212, 232, 0.12);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: none;
+  }
+
+  .projet-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0, 212, 232, 0.15);
+  }
+
+  .projet-thumb {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .projet-thumb-1 { background: linear-gradient(135deg, #0d2a45, #1a4a6e); }
+  .projet-thumb-2 { background: linear-gradient(135deg, #0a2a35, #0f4040); }
+  .projet-thumb-3 { background: linear-gradient(135deg, #12203a, #1a3060); }
+
+  .thumb-shape {
+    opacity: 0.6;
+    animation: floatShape 5s ease-in-out infinite;
+  }
+
+  @keyframes floatShape {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(5deg); }
+  }
+
+  .thumb-label {
+    position: absolute;
+    top: 1rem; left: 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--teal);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: rgba(0, 20, 40, 0.6);
+    padding: 0.3rem 0.6rem;
+    border-radius: 2px;
+    border: 1px solid rgba(0, 212, 232, 0.2);
+  }
+
+  .projet-body {
+    padding: 1.5rem;
+  }
+
+  .projet-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--text-light);
+    margin-bottom: 0.5rem;
+  }
+
+  .projet-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 1rem;
+  }
+
+  .projet-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .projet-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.25rem 0.6rem;
+    background: rgba(0, 212, 232, 0.08);
+    border: 1px solid rgba(0, 212, 232, 0.2);
+    border-radius: 2px;
+    color: var(--mint);
+    letter-spacing: 0.08em;
+  }
+
+  /* CONTACT */
+  #contact {
+    background: linear-gradient(160deg, var(--bg-dark) 0%, #07111f 100%);
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .contact-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .contact-inner .section-header { text-align: center; }
+  .contact-inner .section-line { margin: 1rem auto 0; }
+
+  .contact-intro {
+    font-size: 1rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    font-weight: 300;
+    margin-bottom: 3rem;
+  }
+
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    margin-bottom: 3rem;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1rem 1.8rem;
+    background: linear-gradient(135deg, #0a1e34, #0d2740);
+    border: 1px solid rgba(0, 212, 232, 0.2);
+    border-radius: 4px;
+    color: var(--text-light);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    cursor: none;
+  }
+
+  .contact-link:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 212, 232, 0.5);
+    box-shadow: 0 8px 30px rgba(0, 212, 232, 0.15);
+  }
+
+  .contact-link .cl-icon {
+    font-size: 1.2rem;
+  }
+
+  .contact-link .cl-label {
+    font-weight: 500;
+  }
+
+  .contact-link .cl-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-left: 0.3rem;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 3rem;
+    border-top: 1px solid rgba(0, 212, 232, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-logo {
+    font-family: 'Pacifico', cursive;
+    font-size: 1.1rem;
+    background: var(--gradient-main);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* DIVIDER */
+  .section-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(0, 212, 232, 0.2), transparent);
+    margin: 0 auto;
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { gap: 1.2rem; }
+    .nav-links a { font-size: 0.75rem; }
+    section { padding: 4rem 1.5rem; }
+    .apropos-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .avatar-box { max-width: 200px; margin: 0 auto; }
+    .hero-title { font-size: 2.8rem; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo">MH</div>
+  <ul class="nav-links">
+    <li><a href="#accueil">Accueil</a></li>
+    <li><a href="#apropos">À propos</a></li>
+    <li><a href="#competences">Compétences</a></li>
+    <li><a href="#projets">Projets</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="accueil">
+  <div class="hero-bg"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- SVG Cube décoratif -->
+  <svg class="cube-deco" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="cubeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#00d4e8;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#1ab8a0;stop-opacity:1" />
+      </linearGradient>
+      <linearGradient id="cubeGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#4a9fd4;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#2a6fad;stop-opacity:1" />
+      </linearGradient>
+      <linearGradient id="cubeGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#7eddc8;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#4a9fd4;stop-opacity:1" />
+      </linearGradient>
+    </defs>
+    <!-- Top face -->
+    <polygon points="100,20 170,60 100,100 30,60" fill="url(#cubeGrad3)"/>
+    <!-- Left face -->
+    <polygon points="30,60 100,100 100,170 30,130" fill="url(#cubeGrad2)"/>
+    <!-- Right face -->
+    <polygon points="170,60 100,100 100,170 170,130" fill="url(#cubeGrad1)"/>
+  </svg>
+
+  <div class="hero-content">
+    <span class="hero-tag">✦ BUT MMI Création Numérique — IUT de Mulhouse</span>
+    <h1 class="hero-title">Matthieu<br><span>HEITZ</span></h1>
+    <p class="hero-subtitle">Modélisation 3D · Graphisme · Game Design</p>
+    <p class="hero-desc">
+      Aspirant directeur artistique dans le milieu du jeu vidéo. Je crée des mondes et des univers immersifs 
+      à travers la modélisation 3D et le graphisme — cultivant originalité et références artistiques au quotidien.
+    </p>
+    <div class="hero-cta">
+      <a href="#projets" class="btn-primary">Voir mes projets ↓</a>
+      <a href="#contact" class="btn-outline">Me contacter</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- À PROPOS -->
+<section id="apropos">
+  <div class="apropos-grid">
+    <div class="apropos-avatar-wrap reveal">
+      <div class="avatar-box">
+        <div class="avatar-corner tl"></div>
+        <div class="avatar-corner br"></div>
+        <span class="avatar-initials">MH</span>
+      </div>
+    </div>
+
+    <div class="apropos-text reveal">
+      <div class="section-header">
+        <span class="section-tag">// À propos</span>
+        <h2 class="section-title">Qui suis-je ?</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <p>
+        Passionné par les <strong>arts et la technologie</strong> depuis le plus jeune âge, j'ai toujours rêvé 
+        de travailler dans le domaine vidéoludique. Mon ambition est de devenir <strong>directeur artistique</strong> 
+        dans le milieu du jeu vidéo.
+      </p>
+      <p>
+        Je souhaite créer des mondes et univers innovants dans lesquels l'utilisateur peut s'immerger complètement. 
+        Pour cela, j'apprends à <strong>modéliser et animer des modèles en 3D</strong>, et cultive mon originalité 
+        à l'IUT de Mulhouse en <strong>BUT MMI Création Numérique</strong>.
+      </p>
+      <p>
+        Basé à <strong>Guebwiller, Grand Est, France</strong> — ouvert aux opportunités de stage et aux collaborations créatives.
+      </p>
+
+      <div class="info-chips">
+        <span class="chip">Guebwiller, France</span>
+        <span class="chip">BUT MMI</span>
+        <span class="chip">Jeu vidéo</span>
+        <span class="chip">Direction artistique</span>
+        <span class="chip">3D & Graphisme</span>
+      </div>
+
+      <div class="formation-block" style="margin-top: 2rem;">
+        <div class="formation-item">
+          <div class="f-school">IUT de Mulhouse</div>
+          <div class="f-degree">BUT Métiers du Multimédia et de l'Internet — Création Numérique</div>
+          <div class="f-date">2025 — en cours</div>
+        </div>
+        <div class="formation-item">
+          <div class="f-school">Lycée Alfred KASTNER</div>
+          <div class="f-degree">Baccalauréat Général</div>
+          <div class="f-date">2021 — 2024</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- COMPÉTENCES -->
+<section id="competences">
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <div class="section-header reveal">
+      <span class="section-tag">// Compétences</span>
+      <h2 class="section-title">Mon arsenal créatif</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <span class="skill-icon">🎲</span>
+        <div class="skill-name">Blender</div>
+        <div class="skill-level-label">Modélisation 3D · Animation</div>
+        <div class="skill-bar-track">
+          <div class="skill-bar" style="--target-width: 78%"></div>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <span class="skill-icon">🎨</span>
+        <div class="skill-name">Adobe Illustrator</div>
+        <div class="skill-level-label">Illustration · Branding</div>
+        <div class="skill-bar-track">
+          <div class="skill-bar" style="--target-width: 70%"></div>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <span class="skill-icon">🎮</span>
+        <div class="skill-name">Godot Engine</div>
+        <div class="skill-level-label">Game Design · Développement</div>
+        <div class="skill-bar-track">
+          <div class="skill-bar" style="--target-width: 62%"></div>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <span class="skill-icon">🖼️</span>
+        <div class="skill-name">Direction Artistique</div>
+        <div class="skill-level-label">Identité visuelle · Cohérence graphique</div>
+        <div class="skill-bar-track">
+          <div class="skill-bar" style="--target-width: 72%"></div>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <span class="skill-icon">🌐</span>
+        <div class="skill-name">Création Numérique</div>
+        <div class="skill-level-label">Multimédia · BUT MMI</div>
+        <div class="skill-bar-track">
+          <div class="skill-bar" style="--target-width: 65%"></div>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <span class="skill-icon">✦</span>
+        <div class="skill-name">Univers Immersifs</div>
+        <div class="skill-level-label">World Building · Concept Art</div>
+        <div class="skill-bar-track">
+          <div class="skill-bar" style="--target-width: 68%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PROJETS -->
+<section id="projets">
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <div class="section-header reveal">
+      <span class="section-tag">// Projets</span>
+      <h2 class="section-title">Mes réalisations</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="projets-grid">
+      <!-- Projet 1 -->
+      <div class="projet-card reveal">
+        <div class="projet-thumb projet-thumb-1">
+          <span class="thumb-label">3D — Blender</span>
+          <svg class="thumb-shape" width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,5 90,30 90,70 50,95 10,70 10,30" fill="none" stroke="rgba(0,212,232,0.6)" stroke-width="2"/>
+            <polygon points="50,20 75,35 75,65 50,80 25,65 25,35" fill="rgba(0,212,232,0.12)" stroke="rgba(126,221,200,0.4)" stroke-width="1.5"/>
+            <circle cx="50" cy="50" r="8" fill="rgba(0,212,232,0.3)" stroke="rgba(0,212,232,0.8)" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="projet-body">
+          <div class="projet-title">Modélisation 3D — Objet</div>
+          <p class="projet-desc">
+            Création de modèles 3D avec Blender, exploration des formes géométriques, 
+            des matériaux PBR et du shading pour des rendus stylisés.
+          </p>
+          <div class="projet-tags">
+            <span class="projet-tag">Blender</span>
+            <span class="projet-tag">Modélisation</span>
+            <span class="projet-tag">Rendu 3D</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Projet 2 -->
+      <div class="projet-card reveal">
+        <div class="projet-thumb projet-thumb-2">
+          <span class="thumb-label">Graphisme — Illustrator</span>
+          <svg class="thumb-shape" width="110" height="110" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+            <!-- Stylized monkey head inspired by banner logo -->
+            <circle cx="55" cy="50" r="32" fill="rgba(74,159,212,0.2)" stroke="rgba(0,212,232,0.5)" stroke-width="2"/>
+            <circle cx="55" cy="50" r="20" fill="rgba(0,212,232,0.15)" stroke="rgba(126,221,200,0.5)" stroke-width="1.5"/>
+            <circle cx="46" cy="46" r="5" fill="rgba(0,212,232,0.4)" stroke="rgba(0,212,232,0.8)" stroke-width="1"/>
+            <circle cx="64" cy="46" r="5" fill="rgba(0,212,232,0.4)" stroke="rgba(0,212,232,0.8)" stroke-width="1"/>
+            <path d="M46,60 Q55,68 64,60" fill="none" stroke="rgba(126,221,200,0.8)" stroke-width="2" stroke-linecap="round"/>
+            <!-- Horn -->
+            <polygon points="55,18 58,30 52,30" fill="rgba(74,159,212,0.6)" stroke="rgba(0,212,232,0.6)" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="projet-body">
+          <div class="projet-title">Identité visuelle & Mascotte</div>
+          <p class="projet-desc">
+            Conception de la mascotte personnelle sous Adobe Illustrator — un singe stylisé 
+            qui constitue la base de mon branding et de mon identité graphique.
+          </p>
+          <div class="projet-tags">
+            <span class="projet-tag">Illustrator</span>
+            <span class="projet-tag">Branding</span>
+            <span class="projet-tag">Illustration vectorielle</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Projet 3 -->
+      <div class="projet-card reveal">
+        <div class="projet-thumb projet-thumb-3">
+          <span class="thumb-label">Game Design — Godot</span>
+          <svg class="thumb-shape" width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="30" width="60" height="40" rx="4" fill="none" stroke="rgba(0,212,232,0.5)" stroke-width="2"/>
+            <rect x="30" y="38" width="10" height="10" rx="2" fill="rgba(0,212,232,0.3)" stroke="rgba(0,212,232,0.7)" stroke-width="1"/>
+            <rect x="46" y="38" width="10" height="10" rx="2" fill="rgba(126,221,200,0.3)" stroke="rgba(126,221,200,0.7)" stroke-width="1"/>
+            <rect x="62" y="38" width="10" height="10" rx="2" fill="rgba(74,159,212,0.3)" stroke="rgba(74,159,212,0.7)" stroke-width="1"/>
+            <line x1="20" y1="56" x2="80" y2="56" stroke="rgba(0,212,232,0.2)" stroke-width="1"/>
+            <circle cx="50" cy="68" r="3" fill="rgba(0,229,204,0.6)" stroke="rgba(0,229,204,0.9)" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="projet-body">
+          <div class="projet-title">Prototype de jeu vidéo</div>
+          <p class="projet-desc">
+            Développement d'un prototype de jeu avec Godot Engine — création des mécaniques 
+            de gameplay, du level design et de l'interface utilisateur du jeu.
+          </p>
+          <div class="projet-tags">
+            <span class="projet-tag">Godot</span>
+            <span class="projet-tag">Game Design</span>
+            <span class="projet-tag">Level Design</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner reveal">
+    <div class="section-header">
+      <span class="section-tag">// Contact</span>
+      <h2 class="section-title">Travaillons ensemble</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="contact-intro" style="margin-top: 1.5rem;">
+      Vous avez un projet créatif, une opportunité de stage ou simplement envie d'échanger ? 
+      Je suis disponible et enthousiaste à l'idée de collaborer sur des projets ambitieux 
+      dans le domaine du jeu vidéo, de la 3D ou du graphisme.
+    </p>
+
+    <div class="contact-links">
+      <a href="mailto:matthieuheitz82@gmail.com" class="contact-link">
+        <span class="cl-icon">✉</span>
+        <div>
+          <div class="cl-label">Email</div>
+          <div class="cl-sub">matthieuheitz82@gmail.com</div>
+        </div>
+      </a>
+      <a href="https://www.linkedin.com/in/matthieu-heitz-mod%C3%A9lisation3d/" target="_blank" class="contact-link">
+        <span class="cl-icon">in</span>
+        <div>
+          <div class="cl-label">LinkedIn</div>
+          <div class="cl-sub">Voir mon profil</div>
+        </div>
+      </a>
+    </div>
+
+    <a href="mailto:matthieuheitz82@gmail.com" class="btn-primary" style="display: inline-flex;">
+      Envoyer un message ↗
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Matthieu HEITZ</div>
+  <div class="footer-copy">© 2025 — Modélisation 3D & Graphisme — BUT MMI Mulhouse</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 6 + 'px';
+    cursor.style.top = my - 6 + 'px';
+  });
+
+  function animRing() {
+    rx += (mx - rx - 18) * 0.12;
+    ry += (my - ry - 18) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2)';
+      ring.style.width = '54px';
+      ring.style.height = '54px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      ring.style.width = '36px';
+      ring.style.height = '36px';
+    });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        revealObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => revealObs.observe(el));
+
+  // Skill bars animation
+  const skillBars = document.querySelectorAll('.skill-bar');
+  const barObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('animated');
+        barObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  skillBars.forEach(bar => barObs.observe(bar));
+
+  // Nav shadow on scroll
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('mainNav');
+    if (window.scrollY > 50) {
+      nav.style.background = 'rgba(7, 17, 31, 0.95)';
+    } else {
+      nav.style.background = 'rgba(7, 17, 31, 0.7)';
+    }
+  });
+</script>
+</body>
+</html>
